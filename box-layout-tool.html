@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>盒子排版工具</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 13px;
+}
+
+/* ===== LEFT PANEL ===== */
+#panel {
+  width: 270px;
+  min-width: 270px;
+  background: #1e293b;
+  border-right: 1px solid #334155;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+#panel::-webkit-scrollbar { width: 4px; }
+#panel::-webkit-scrollbar-thumb { background: #334155; border-radius: 2px; }
+
+.sec-title {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #64748b;
+  margin-bottom: 10px;
+}
+
+.field { margin-bottom: 7px; }
+.field label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 3px; }
+.field input[type="number"],
+.field input[type="text"] {
+  width: 100%;
+  padding: 6px 9px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 5px;
+  color: #e2e8f0;
+  font-size: 12px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.field input:focus { border-color: #3b82f6; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+
+.btn-apply {
+  width: 100%;
+  padding: 7px;
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 4px;
+  transition: background 0.15s;
+}
+.btn-apply:hover { background: #2563eb; }
+
+.btn-clear {
+  width: 100%;
+  padding: 6px;
+  background: transparent;
+  color: #ef4444;
+  border: 1px solid #ef444455;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.15s;
+}
+.btn-clear:hover { background: #ef444420; }
+
+/* Type cards */
+.type-card {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 7px;
+  padding: 9px;
+  margin-bottom: 7px;
+  transition: border-color 0.15s;
+}
+.type-card:hover { border-color: #475569; }
+
+.type-card-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 7px;
+}
+input[type="color"].color-pick {
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  background: none;
+  padding: 0;
+  flex-shrink: 0;
+}
+.name-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #334155;
+  color: #e2e8f0;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  padding: 2px 0;
+  transition: border-color 0.15s;
+}
+.name-input:focus { border-bottom-color: #3b82f6; }
+.btn-del {
+  background: none;
+  border: none;
+  color: #475569;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0;
+  transition: color 0.15s;
+}
+.btn-del:hover { color: #ef4444; }
+
+.btn-add-type {
+  width: 100%;
+  padding: 7px;
+  background: transparent;
+  border: 1px dashed #334155;
+  border-radius: 5px;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.15s;
+}
+.btn-add-type:hover { border-color: #3b82f6; color: #3b82f6; }
+
+/* Palette */
+.pal-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 11px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 5px;
+  text-align: left;
+  transition: all 0.15s;
+}
+.pal-btn:hover { border-color: #3b82f6; }
+.pal-btn.active { border-color: #22c55e; background: #052e16; color: #86efac; }
+.pal-btn .swatch { width: 13px; height: 13px; border-radius: 3px; flex-shrink: 0; }
+.pal-btn .dims { margin-left: auto; font-size: 11px; color: #475569; font-weight: 400; }
+.pal-btn.active .dims { color: #4ade80; }
+
+/* Stats */
+.stat-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 0;
+}
+.stat-dot { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+.stat-name { color: #94a3b8; flex: 1; }
+.stat-n { font-weight: 700; color: #e2e8f0; }
+.stat-area {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #1e293b;
+  font-size: 11px;
+  color: #64748b;
+}
+.stat-area b { color: #e2e8f0; }
+
+/* Hint */
+.hint {
+  font-size: 11px;
+  color: #475569;
+  line-height: 1.7;
+  padding: 9px 11px;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+}
+.hint kbd {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+/* ===== CANVAS ===== */
+#canvasWrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 28px;
+}
+#canvas { display: block; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div id="panel">
+
+  <div>
+    <div class="sec-title">📦 外盒设置</div>
+    <div class="grid2">
+      <div class="field"><label>宽度 (mm)</label><input type="number" id="cfgW" value="230" min="10"></div>
+      <div class="field"><label>高度 (mm)</label><input type="number" id="cfgH" value="160" min="10"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>边缘留白 (mm)</label><input type="number" id="cfgMargin" value="5" min="0"></div>
+      <div class="field"><label>对齐网格 (mm)</label><input type="number" id="cfgSnap" value="5" min="1"></div>
+    </div>
+    <button class="btn-apply" onclick="applyConfig()">应用</button>
+  </div>
+
+  <div>
+    <div class="sec-title">🎨 物品类型</div>
+    <div id="typeList"></div>
+    <button class="btn-add-type" onclick="addType()">＋ 添加类型</button>
+  </div>
+
+  <div>
+    <div class="sec-title">🖱 放置物品</div>
+    <div id="palette"></div>
+  </div>
+
+  <div>
+    <div class="sec-title">📊 统计</div>
+    <div id="stats"></div>
+  </div>
+
+  <div>
+    <button class="btn-clear" onclick="clearAll()">清空画布</button>
+  </div>
+
+  <div class="hint">
+    点击放置按钮 → 移到画布点击放置<br>
+    拖动已放物品可移动位置<br>
+    <kbd>R</kbd> 旋转选中物品 &nbsp; <kbd>Del</kbd> 删除<br>
+    右键点击物品 → 快速删除<br>
+    <kbd>Esc</kbd> 取消放置模式
+  </div>
+
+</div>
+
+<div id="canvasWrap">
+  <canvas id="canvas"></canvas>
+</div>
+
+<script>
+// ────────────────────────────────
+// STATE
+// ────────────────────────────────
+let cfg = { w: 230, h: 160, margin: 5, snap: 5 };
+let scale = 3; // px per mm
+
+const PALETTE_COLORS = [
+  '#4ade80','#60a5fa','#fb923c','#f43f5e',
+  '#a78bfa','#facc15','#2dd4bf','#e879f9'
+];
+
+let nextTypeId = 1;
+let nextItemId = 1;
+let types = [];
+let items = []; // { id, typeId, x, y, rotated }
+
+// interaction
+let mode = 'select'; // 'select' | 'placing'
+let placingTypeId = null;
+let ghostMm = null;
+let selectedId = null;
+let dragState = null; // { itemId, offsetX, offsetY } in mm
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+// ────────────────────────────────
+// HELPERS
+// ────────────────────────────────
+const getType = id => types.find(t => t.id === id);
+const getItem = id => items.find(i => i.id === id);
+
+function itemDims(item) {
+  const t = getType(item.typeId);
+  if (!t) return { w: 0, h: 0 };
+  return item.rotated ? { w: t.h, h: t.w } : { w: t.w, h: t.h };
+}
+
+function usable() {
+  return {
+    x: cfg.margin, y: cfg.margin,
+    w: cfg.w - 2 * cfg.margin,
+    h: cfg.h - 2 * cfg.margin
+  };
+}
+
+function recalcScale() {
+  const wrap = document.getElementById('canvasWrap');
+  const maxW = wrap.clientWidth - 56;
+  const maxH = wrap.clientHeight - 56;
+  scale = Math.min(maxW / cfg.w, maxH / cfg.h, 5);
+  scale = Math.max(scale, 0.5);
+  canvas.width  = Math.round(cfg.w * scale);
+  canvas.height = Math.round(cfg.h * scale);
+}
+
+const mm2px = (mx, my) => ({ x: mx * scale, y: my * scale });
+const px2mm = (cx, cy) => ({ x: cx / scale, y: cy / scale });
+const snap  = v => Math.round(v / cfg.snap) * cfg.snap;
+
+function clamp(x, y, w, h) {
+  const u = usable();
+  return {
+    x: Math.max(u.x, Math.min(x, u.x + u.w - w)),
+    y: Math.max(u.y, Math.min(y, u.y + u.h - h))
+  };
+}
+
+function overlaps(ax,ay,aw,ah, bx,by,bw,bh) {
+  return ax < bx+bw && ax+aw > bx && ay < by+bh && ay+ah > by;
+}
+
+function canPlace(x, y, w, h, excludeId = null) {
+  const u = usable();
+  if (x < u.x-0.1 || y < u.y-0.1 || x+w > u.x+u.w+0.1 || y+h > u.y+u.h+0.1) return false;
+  for (const item of items) {
+    if (item.id === excludeId) continue;
+    const d = itemDims(item);
+    if (overlaps(x,y,w,h, item.x,item.y,d.w,d.h)) return false;
+  }
+  return true;
+}
+
+function ghostPos(cx, cy, w, h) {
+  const mm = px2mm(cx, cy);
+  const x = snap(mm.x - w/2);
+  const y = snap(mm.y - h/2);
+  return clamp(x, y, w, h);
+}
+
+function itemAt(cx, cy) {
+  const mm = px2mm(cx, cy);
+  for (let i = items.length - 1; i >= 0; i--) {
+    const item = items[i];
+    const d = itemDims(item);
+    if (mm.x >= item.x && mm.x <= item.x+d.w && mm.y >= item.y && mm.y <= item.y+d.h)
+      return item;
+  }
+  return null;
+}
+
+// ────────────────────────────────
+// DRAW
+// ────────────────────────────────
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Box background (margin zone = slightly lighter)
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Usable area
+  const u = usable();
+  const ux = u.x * scale, uy = u.y * scale;
+  const uw = u.w * scale, uh = u.h * scale;
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(ux, uy, uw, uh);
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(51,65,85,0.7)';
+  ctx.lineWidth = 0.5;
+  for (let x = u.x; x <= u.x+u.w+0.1; x += cfg.snap) {
+    const cx = x * scale;
+    ctx.beginPath(); ctx.moveTo(cx, uy); ctx.lineTo(cx, uy+uh); ctx.stroke();
+  }
+  for (let y = u.y; y <= u.y+u.h+0.1; y += cfg.snap) {
+    const cy = y * scale;
+    ctx.beginPath(); ctx.moveTo(ux, cy); ctx.lineTo(ux+uw, cy); ctx.stroke();
+  }
+
+  // Usable area border (dashed)
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([5,4]);
+  ctx.strokeRect(ux, uy, uw, uh);
+  ctx.setLineDash([]);
+
+  // Box outer border
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, canvas.width-2, canvas.height-2);
+
+  // ── Placed items ──
+  for (const item of items) {
+    if (dragState && item.id === dragState.itemId) continue; // hide while dragging
+    drawItem(item, 1.0, item.id === selectedId);
+  }
+
+  // ── Ghost ──
+  if (ghostMm) {
+    let t = null, rotated = false;
+    if (mode === 'placing') {
+      t = getType(placingTypeId);
+    } else if (dragState) {
+      const dragItem = getItem(dragState.itemId);
+      if (dragItem) { t = getType(dragItem.typeId); rotated = dragItem.rotated; }
+    }
+    if (t) {
+      const w = rotated ? t.h : t.w;
+      const h = rotated ? t.w : t.h;
+      const ok = canPlace(ghostMm.x, ghostMm.y, w, h, dragState?.itemId);
+      const gc = mm2px(ghostMm.x, ghostMm.y);
+      const gw = w * scale, gh = h * scale;
+      ctx.fillStyle   = ok ? t.color + '30' : '#ef444430';
+      ctx.strokeStyle = ok ? t.color : '#ef4444';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5,3]);
+      ctx.fillRect(gc.x, gc.y, gw, gh);
+      ctx.strokeRect(gc.x, gc.y, gw, gh);
+      ctx.setLineDash([]);
+    }
+  }
+
+  // ── Dimension labels ──
+  ctx.fillStyle = '#475569';
+  ctx.font = '11px system-ui';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillText(`${cfg.w} mm`, canvas.width/2, canvas.height - 14);
+  ctx.save();
+  ctx.translate(canvas.width - 10, canvas.height/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.textBaseline = 'bottom';
+  ctx.fillText(`${cfg.h} mm`, 0, 0);
+  ctx.restore();
+
+  updateStats();
+}
+
+function drawItem(item, alpha, selected) {
+  const t = getType(item.typeId);
+  if (!t) return;
+  const d = itemDims(item);
+  const ic = mm2px(item.x, item.y);
+  const iw = d.w * scale, ih = d.h * scale;
+
+  ctx.globalAlpha = alpha;
+
+  // Fill
+  ctx.fillStyle = t.color + '28';
+  ctx.fillRect(ic.x, ic.y, iw, ih);
+
+  // Border
+  ctx.strokeStyle = t.color;
+  ctx.lineWidth = selected ? 2.5 : 1.5;
+  ctx.strokeRect(ic.x, ic.y, iw, ih);
+
+  // Selection handles
+  if (selected) {
+    ctx.fillStyle = '#fff';
+    const hs = 5;
+    [[0,0],[iw,0],[0,ih],[iw,ih]].forEach(([hx,hy]) => {
+      ctx.fillRect(ic.x+hx-hs/2, ic.y+hy-hs/2, hs, hs);
+    });
+  }
+
+  // Label
+  const fontSize = Math.max(9, Math.min(12, ih * 0.32, iw * 0.18));
+  ctx.font = `600 ${fontSize}px system-ui`;
+  ctx.fillStyle = t.color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(t.name, ic.x + iw/2, ic.y + ih/2 - (iw > 55 && ih > 22 ? 6 : 0));
+
+  if (iw > 55 && ih > 22) {
+    ctx.font = `10px system-ui`;
+    ctx.fillStyle = t.color + '99';
+    ctx.fillText(`${d.w}×${d.h}mm`, ic.x + iw/2, ic.y + ih/2 + 8);
+  }
+
+  ctx.globalAlpha = 1;
+}
+
+// ────────────────────────────────
+// MOUSE EVENTS
+// ────────────────────────────────
+function canvasXY(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
+canvas.addEventListener('mousemove', e => {
+  const pos = canvasXY(e);
+
+  if (dragState) {
+    const item = getItem(dragState.itemId);
+    if (!item) return;
+    const d = itemDims(item);
+    const mm = px2mm(pos.x, pos.y);
+    const x = snap(mm.x - dragState.offsetX);
+    const y = snap(mm.y - dragState.offsetY);
+    ghostMm = clamp(x, y, d.w, d.h);
+    draw();
+    return;
+  }
+
+  if (mode === 'placing') {
+    const t = getType(placingTypeId);
+    if (!t) return;
+    ghostMm = ghostPos(pos.x, pos.y, t.w, t.h);
+    draw();
+    return;
+  }
+
+  canvas.style.cursor = itemAt(pos.x, pos.y) ? 'grab' : 'default';
+});
+
+canvas.addEventListener('mousedown', e => {
+  if (e.button !== 0) return;
+  const pos = canvasXY(e);
+
+  if (mode === 'placing') {
+    const t = getType(placingTypeId);
+    if (!t || !ghostMm) return;
+    if (canPlace(ghostMm.x, ghostMm.y, t.w, t.h)) {
+      items.push({ id: nextItemId++, typeId: placingTypeId, x: ghostMm.x, y: ghostMm.y, rotated: false });
+      draw(); renderPalette(); updateStats();
+    }
+    return;
+  }
+
+  const item = itemAt(pos.x, pos.y);
+  if (item) {
+    selectedId = item.id;
+    const mm = px2mm(pos.x, pos.y);
+    const d = itemDims(item);
+    dragState = {
+      itemId: item.id,
+      offsetX: Math.max(0, Math.min(mm.x - item.x, d.w)),
+      offsetY: Math.max(0, Math.min(mm.y - item.y, d.h))
+    };
+    canvas.style.cursor = 'grabbing';
+  } else {
+    selectedId = null;
+  }
+  draw();
+});
+
+canvas.addEventListener('mouseup', () => {
+  if (dragState) {
+    const item = getItem(dragState.itemId);
+    if (item && ghostMm) {
+      const d = itemDims(item);
+      if (canPlace(ghostMm.x, ghostMm.y, d.w, d.h, item.id)) {
+        item.x = ghostMm.x;
+        item.y = ghostMm.y;
+      }
+    }
+    dragState = null;
+    ghostMm = null;
+    canvas.style.cursor = 'default';
+    draw();
+  }
+});
+
+canvas.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  const pos = canvasXY(e);
+  const item = itemAt(pos.x, pos.y);
+  if (item) {
+    items = items.filter(i => i.id !== item.id);
+    if (selectedId === item.id) selectedId = null;
+    draw(); updateStats();
+  }
+});
+
+// ────────────────────────────────
+// KEYBOARD
+// ────────────────────────────────
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    mode = 'select'; placingTypeId = null; ghostMm = null;
+    canvas.style.cursor = 'default';
+    renderPalette(); draw();
+  }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId !== null) {
+    // Don't delete if user is typing in an input
+    if (document.activeElement.tagName === 'INPUT') return;
+    items = items.filter(i => i.id !== selectedId);
+    selectedId = null;
+    draw(); updateStats();
+  }
+  if ((e.key === 'r' || e.key === 'R') && selectedId !== null) {
+    if (document.activeElement.tagName === 'INPUT') return;
+    const item = getItem(selectedId);
+    if (item) {
+      const t = getType(item.typeId);
+      if (t && t.w !== t.h) {
+        item.rotated = !item.rotated;
+        const d = itemDims(item);
+        const c = clamp(item.x, item.y, d.w, d.h);
+        item.x = c.x; item.y = c.y;
+        draw();
+      }
+    }
+  }
+});
+
+// ────────────────────────────────
+// TYPE MANAGEMENT
+// ────────────────────────────────
+function addTypeData(name, w, h, color) {
+  types.push({ id: nextTypeId++, name, w, h, color });
+}
+
+function addType() {
+  const color = PALETTE_COLORS[types.length % PALETTE_COLORS.length];
+  addTypeData('新物品', 20, 20, color);
+  renderTypeList(); renderPalette();
+}
+
+function deleteType(id) {
+  types = types.filter(t => t.id !== id);
+  items = items.filter(i => i.typeId !== id);
+  if (placingTypeId === id) { mode = 'select'; placingTypeId = null; ghostMm = null; }
+  renderTypeList(); renderPalette(); draw();
+}
+
+function updateTypeField(id, field, value) {
+  const t = getType(id);
+  if (!t) return;
+  if (field === 'w' || field === 'h') {
+    value = Math.max(1, parseFloat(value) || 1);
+  }
+  t[field] = value;
+  renderPalette(); draw();
+}
+
+// ────────────────────────────────
+// CONFIG
+// ────────────────────────────────
+function applyConfig() {
+  cfg.w      = Math.max(10, parseFloat(document.getElementById('cfgW').value)      || 230);
+  cfg.h      = Math.max(10, parseFloat(document.getElementById('cfgH').value)      || 160);
+  cfg.margin = Math.max(0,  parseFloat(document.getElementById('cfgMargin').value) || 0);
+  cfg.snap   = Math.max(1,  parseFloat(document.getElementById('cfgSnap').value)   || 5);
+  // remove items now outside bounds
+  items = items.filter(item => {
+    const d = itemDims(item);
+    return canPlace(item.x, item.y, d.w, d.h, item.id);
+  });
+  recalcScale(); draw();
+}
+
+function clearAll() {
+  items = []; selectedId = null;
+  draw(); updateStats();
+}
+
+// ────────────────────────────────
+// UI RENDERING
+// ────────────────────────────────
+function renderTypeList() {
+  const el = document.getElementById('typeList');
+  el.innerHTML = '';
+  for (const t of types) {
+    const card = document.createElement('div');
+    card.className = 'type-card';
+    card.innerHTML = `
+      <div class="type-card-top">
+        <input type="color" class="color-pick" value="${t.color}"
+          oninput="updateTypeField(${t.id},'color',this.value)">
+        <input class="name-input" type="text" value="${t.name}"
+          oninput="updateTypeField(${t.id},'name',this.value)">
+        <button class="btn-del" onclick="deleteType(${t.id})">×</button>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>宽度 (mm)</label>
+          <input type="number" value="${t.w}" min="1"
+            onchange="updateTypeField(${t.id},'w',this.value)">
+        </div>
+        <div class="field">
+          <label>高度 (mm)</label>
+          <input type="number" value="${t.h}" min="1"
+            onchange="updateTypeField(${t.id},'h',this.value)">
+        </div>
+      </div>`;
+    el.appendChild(card);
+  }
+}
+
+function renderPalette() {
+  const el = document.getElementById('palette');
+  el.innerHTML = '';
+  for (const t of types) {
+    const active = mode === 'placing' && placingTypeId === t.id;
+    const btn = document.createElement('button');
+    btn.className = 'pal-btn' + (active ? ' active' : '');
+    const count = items.filter(i => i.typeId === t.id).length;
+    btn.innerHTML = `
+      <span class="swatch" style="background:${t.color}"></span>
+      <span>${t.name}</span>
+      <span class="dims">${t.w}×${t.h}mm &nbsp; ×${count}</span>`;
+    btn.onclick = () => {
+      if (active) {
+        mode = 'select'; placingTypeId = null; ghostMm = null;
+        canvas.style.cursor = 'default';
+      } else {
+        mode = 'placing'; placingTypeId = t.id; selectedId = null;
+        canvas.style.cursor = 'crosshair';
+      }
+      renderPalette(); draw();
+    };
+    el.appendChild(btn);
+  }
+}
+
+function updateStats() {
+  const el = document.getElementById('stats');
+  let html = '';
+  for (const t of types) {
+    const n = items.filter(i => i.typeId === t.id).length;
+    html += `<div class="stat-row">
+      <span class="stat-dot" style="background:${t.color}"></span>
+      <span class="stat-name">${t.name}</span>
+      <span class="stat-n">${n} 个</span>
+    </div>`;
+  }
+  const u = usable();
+  const totalA = u.w * u.h;
+  let usedA = 0;
+  for (const item of items) { const d = itemDims(item); usedA += d.w * d.h; }
+  const pct = totalA > 0 ? Math.round(usedA / totalA * 100) : 0;
+  html += `<div class="stat-area">可用面积利用率 <b>${pct}%</b>
+    &nbsp;|&nbsp; 剩余 <b>${Math.round(totalA - usedA)} mm²</b></div>`;
+  el.innerHTML = html;
+}
+
+// ────────────────────────────────
+// INIT
+// ────────────────────────────────
+function init() {
+  addTypeData('3ml 小瓶', 21, 21, PALETTE_COLORS[0]);
+  addTypeData('30ml 大瓶槽', 80, 42, PALETTE_COLORS[1]);
+  addTypeData('注射器槽', 145, 40, PALETTE_COLORS[2]);
+
+  recalcScale();
+  renderTypeList();
+  renderPalette();
+  draw();
+
+  window.addEventListener('resize', () => { recalcScale(); draw(); });
+}
+
+init();
+</script>
+</body>
+</html>
